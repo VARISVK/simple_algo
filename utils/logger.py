@@ -6,8 +6,6 @@ Provides comprehensive logging for debugging and monitoring.
 import logging
 import sys
 from pathlib import Path
-from datetime import datetime
-import os
 
 
 def setup_logger(

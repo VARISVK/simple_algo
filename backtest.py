@@ -3,15 +3,16 @@ Backtesting module for the Linda Raschke 3-10 Oscillator strategy.
 Tests strategy on historical data and calculates performance metrics.
 """
 
-import pandas as pd
-import numpy as np
-from typing import Dict, List, Optional
-from datetime import datetime
 import logging
-import ccxt
+from datetime import datetime
+from typing import Dict
 
-from strategy.linda_raschke import LindaRaschkeStrategy
+import ccxt
+import numpy as np
+import pandas as pd
+
 from risk.position_manager import PositionManager
+from strategy.linda_raschke import LindaRaschkeStrategy
 
 logger = logging.getLogger(__name__)
 
@@ -423,8 +424,9 @@ if __name__ == "__main__":
     Run backtest when script is executed directly.
     Uses Binance public API (no authentication required) for real historical data.
     """
-    import sys
     import argparse
+    import sys
+
     from config.settings import Settings
 
     # Setup logging
@@ -457,7 +459,7 @@ if __name__ == "__main__":
         symbol = args.symbol or trading_config.get("symbol", "BTC/USDT")
         timeframe = args.timeframe or trading_config.get("timeframe", "1h")
 
-        print(f"Configuration:")
+        print("Configuration:")
         print(f"  Symbol: {symbol}")
         print(f"  Timeframe: {timeframe}")
         print(f"  Fast EMA: {strategy_config.get('fast_period', 3)}")
@@ -472,7 +474,7 @@ if __name__ == "__main__":
             ohlcv_data = load_data_from_csv(args.csv)
         else:
             # Fetch from Binance public API (no authentication needed)
-            print(f"Fetching historical data from Binance public API...")
+            print("Fetching historical data from Binance public API...")
             print(f"  Symbol: {symbol}")
             print(f"  Timeframe: {timeframe}")
             print(f"  Limit: {args.limit} candles")
@@ -520,7 +522,8 @@ if __name__ == "__main__":
         print(f"Initial Balance: ${results.get('initial_balance', 0):,.2f}")
         print(f"Final Balance: ${results.get('final_balance', 0):,.2f}")
         print(
-            f"Total P&L: {results.get('total_pnl_pct', 0):.2f}% (${results.get('total_pnl', 0):,.2f})"
+            f"Total P&L: {results.get('total_pnl_pct', 0):.2f}% "
+            f"(${results.get('total_pnl', 0):,.2f})"
         )
         print()
         print(f"Average Win: ${results.get('avg_win', 0):,.2f}")
@@ -528,7 +531,8 @@ if __name__ == "__main__":
         print(f"Profit Factor: {results.get('profit_factor', 0):.2f}")
         print()
         print(
-            f"Max Drawdown: {results.get('max_drawdown_pct', 0):.2f}% (${results.get('max_drawdown', 0):,.2f})"
+            f"Max Drawdown: {results.get('max_drawdown_pct', 0):.2f}% "
+            f"(${results.get('max_drawdown', 0):,.2f})"
         )
         print(f"Sharpe Ratio: {results.get('sharpe_ratio', 0):.2f}")
         print("=" * 60)

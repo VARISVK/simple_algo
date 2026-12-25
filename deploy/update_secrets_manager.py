@@ -3,10 +3,11 @@ Script to update AWS Secrets Manager with trading bot credentials.
 Run this from your local machine with AWS CLI configured.
 """
 
-import boto3
 import json
 import sys
 from getpass import getpass
+
+import boto3
 
 
 def update_secrets_manager():
@@ -39,14 +40,14 @@ def update_secrets_manager():
 
         # Try to get existing secret
         try:
-            existing = client.get_secret_value(SecretId=secret_name)
+            client.get_secret_value(SecretId=secret_name)
             print(f"\nSecret '{secret_name}' exists. Updating...")
 
             # Update secret
             response = client.update_secret(
                 SecretId=secret_name, SecretString=json.dumps(secret_value)
             )
-            print(f"✓ Secret updated successfully!")
+            print("✓ Secret updated successfully!")
             print(f"  ARN: {response['ARN']}")
 
         except client.exceptions.ResourceNotFoundException:
@@ -58,7 +59,7 @@ def update_secrets_manager():
                 SecretString=json.dumps(secret_value),
                 Description="Trading bot API credentials",
             )
-            print(f"✓ Secret created successfully!")
+            print("✓ Secret created successfully!")
             print(f"  ARN: {response['ARN']}")
 
         print(f"\nSecret stored in region: {region}")

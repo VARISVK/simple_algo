@@ -4,7 +4,8 @@ Handles order placement, monitoring, and execution.
 """
 
 import logging
-from typing import Dict, Optional, Tuple, Any
+from typing import Any, Dict
+
 from exchange.binance_client import BinanceClient
 
 logger = logging.getLogger(__name__)

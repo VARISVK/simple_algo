@@ -2,10 +2,9 @@
 Tests for Linda Raschke strategy.
 """
 
-import pytest
 import numpy as np
 import pandas as pd
-from datetime import datetime
+
 from strategy.linda_raschke import LindaRaschkeStrategy
 
 

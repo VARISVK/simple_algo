@@ -3,9 +3,10 @@ Technical indicator calculations using TA-Lib.
 Implements EMA, SMA, and oscillator calculations for the Linda Raschke strategy.
 """
 
+from typing import Dict
+
 import numpy as np
 import pandas as pd
-from typing import Dict
 
 try:
     import talib

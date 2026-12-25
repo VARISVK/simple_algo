@@ -9,10 +9,11 @@ This module implements the Linda Raschke 3-10 Oscillator strategy:
 - Trend Filter: Optional 50 or 200-period EMA
 """
 
+from datetime import datetime
+from typing import Any, Dict, Optional, Tuple
+
 import numpy as np
 import pandas as pd
-from typing import Dict, Optional, Tuple, Any
-from datetime import datetime
 
 from strategy.indicators import (
     calculate_linda_raschke_oscillator,
@@ -70,7 +71,7 @@ class LindaRaschkeStrategy:
         Calculate all indicators for the strategy.
 
         Args:
-            ohlcv_data: DataFrame with columns ['timestamp', 'open', 'high', 'low', 'close', 'volume']
+            ohlcv_data: DataFrame with timestamp, open, high, low, close and volume
 
         Returns:
             Dictionary containing all calculated indicators
@@ -224,14 +225,11 @@ class LindaRaschkeStrategy:
         """
         if position_type is None or entry_price is None:
             return False, "No position to exit"
-
-        # Calculate price change
+        # Exit levels
         if position_type == "long":
-            price_change_pct = (current_price - entry_price) / entry_price
             stop_loss_price = entry_price * (1 - stop_loss_pct)
             take_profit_price = entry_price * (1 + take_profit_pct)
         else:  # short
-            price_change_pct = (entry_price - current_price) / entry_price
             stop_loss_price = entry_price * (1 + stop_loss_pct)
             take_profit_price = entry_price * (1 - take_profit_pct)
 

@@ -2,9 +2,10 @@
 Data manager for fetching and processing market data.
 """
 
-import pandas as pd
 import logging
-from typing import Optional
+
+import pandas as pd
+
 from exchange.binance_client import BinanceClient
 
 logger = logging.getLogger(__name__)

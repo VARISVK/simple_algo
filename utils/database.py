@@ -3,12 +3,12 @@ Database module for storing trade history.
 Supports SQLite (default) and PostgreSQL.
 """
 
-import sqlite3
-import logging
-from pathlib import Path
-from typing import Dict, List, Optional
-from datetime import datetime
 import json
+import logging
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, List
 
 logger = logging.getLogger(__name__)
 

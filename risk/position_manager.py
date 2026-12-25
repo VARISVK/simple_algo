@@ -3,10 +3,9 @@ Risk management and position sizing module.
 Handles position sizing, stop loss, take profit, and risk limits.
 """
 
-from typing import Dict, Optional, Tuple, Any
-from datetime import datetime, timedelta
 import logging
-
+from datetime import datetime
+from typing import Any, Dict, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 

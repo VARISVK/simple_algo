@@ -3,6 +3,7 @@ Tests for risk management.
 """
 
 import pytest
+
 from risk.position_manager import PositionManager
 
 

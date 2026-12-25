@@ -7,7 +7,8 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -49,10 +50,10 @@ class Settings:
         try:
             with open(self.config_path, "r") as f:
                 return json.load(f)
-        except FileNotFoundError:
-            raise FileNotFoundError(f"Configuration file not found: {self.config_path}")
+        except FileNotFoundError as e:
+            raise FileNotFoundError(f"Configuration file not found: {self.config_path}") from e
         except json.JSONDecodeError as e:
-            raise ValueError(f"Invalid JSON in config file: {e}")
+            raise ValueError(f"Invalid JSON in config file: {e}") from e
 
     def _load_secrets_from_aws(self) -> Optional[Dict[str, str]]:
         """

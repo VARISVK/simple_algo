@@ -3,11 +3,12 @@ Binance exchange client wrapper using CCXT.
 Handles API communication, rate limiting, and error handling.
 """
 
-import ccxt
-import time
 import logging
-from typing import Dict, Optional, Any
+import time
 from datetime import datetime
+from typing import Any, Dict, Optional
+
+import ccxt
 import pandas as pd
 
 logger = logging.getLogger(__name__)

@@ -2,21 +2,19 @@
 Main entry point for the Linda Raschke 3-10 Oscillator Trading Bot.
 """
 
-import time
 import signal
 import sys
-import logging
-from datetime import datetime
+import time
 from typing import Optional
 
 from config.settings import Settings
-from strategy.linda_raschke import LindaRaschkeStrategy
+from data_manager import DataManager
 from exchange.binance_client import BinanceClient
 from exchange.order_executor import OrderExecutor
 from risk.position_manager import PositionManager
-from utils.logger import setup_logger, log_signal, log_trade, log_trade_close
+from strategy.linda_raschke import LindaRaschkeStrategy
 from utils.database import TradeDatabase
-from data_manager import DataManager
+from utils.logger import log_signal, log_trade, log_trade_close, setup_logger
 
 
 class TradingBot:

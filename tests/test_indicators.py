@@ -2,13 +2,13 @@
 Tests for indicator calculations.
 """
 
-import pytest
 import numpy as np
-import pandas as pd
+import pytest
+
 from strategy.indicators import (
     calculate_ema,
-    calculate_sma,
     calculate_linda_raschke_oscillator,
+    calculate_sma,
     detect_crossover,
     validate_indicators,
 )
