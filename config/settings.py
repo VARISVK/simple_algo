@@ -4,6 +4,7 @@ Handles loading configuration from JSON files and environment variables.
 """
 
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Dict, Any, Optional
@@ -18,6 +19,8 @@ try:
     BOTO3_AVAILABLE = True
 except ImportError:
     BOTO3_AVAILABLE = False
+
+logger = logging.getLogger(__name__)
 
 
 class Settings:
@@ -37,6 +40,7 @@ class Settings:
         
         self.config_path = Path(config_path)
         self.config = self._load_config()
+        self._aws_secrets = self._load_secrets_from_aws()
         self._override_with_env()
     
     def _load_config(self) -> Dict[str, Any]:
@@ -69,14 +73,15 @@ class Settings:
             response = client.get_secret_value(SecretId=secret_name)
             secrets = json.loads(response['SecretString'])
             return secrets
-        except Exception:
-            # Secrets Manager not available or not configured
+        except Exception as e:
+            # Normal outside AWS; the environment variables are used instead
+            logger.debug(f"Secrets Manager not used: {type(e).__name__}")
             return None
     
     def _override_with_env(self):
         """Override config values with environment variables if present."""
         # Try to load from AWS Secrets Manager first
-        aws_secrets = self._load_secrets_from_aws()
+        aws_secrets = self._aws_secrets
         
         # Override testnet setting
         testnet_value = None
@@ -88,6 +93,10 @@ class Settings:
         if testnet_value:
             self.config["trading"]["testnet"] = testnet_value
         
+        for env_name, key in (("LOG_LEVEL", "log_level"), ("LOG_FILE", "log_file")):
+            if os.getenv(env_name):
+                self.config.setdefault("execution", {})[key] = os.getenv(env_name)
+        
         # Override account balance
         if os.getenv("ACCOUNT_BALANCE"):
             try:
@@ -95,7 +104,7 @@ class Settings:
                     os.getenv("ACCOUNT_BALANCE")
                 )
             except ValueError:
-                pass
+                logger.warning("Ignoring non-numeric ACCOUNT_BALANCE")
         
         # Override max daily loss
         if os.getenv("MAX_DAILY_LOSS"):
@@ -104,7 +113,7 @@ class Settings:
                     os.getenv("MAX_DAILY_LOSS")
                 )
             except ValueError:
-                pass
+                logger.warning("Ignoring non-numeric MAX_DAILY_LOSS")
     
     def get(self, key_path: str, default: Any = None) -> Any:
         """
@@ -148,7 +157,7 @@ class Settings:
     def api_key(self) -> str:
         """Get Binance API key from environment or AWS Secrets Manager."""
         # Try AWS Secrets Manager first
-        aws_secrets = self._load_secrets_from_aws()
+        aws_secrets = self._aws_secrets
         if aws_secrets and "BINANCE_API_KEY" in aws_secrets:
             return aws_secrets["BINANCE_API_KEY"]
         # Fallback to environment variable
@@ -158,7 +167,7 @@ class Settings:
     def api_secret(self) -> str:
         """Get Binance API secret from environment or AWS Secrets Manager."""
         # Try AWS Secrets Manager first
-        aws_secrets = self._load_secrets_from_aws()
+        aws_secrets = self._aws_secrets
         if aws_secrets and "BINANCE_API_SECRET" in aws_secrets:
             return aws_secrets["BINANCE_API_SECRET"]
         # Fallback to environment variable

@@ -73,13 +73,18 @@ def log_signal(logger: logging.Logger, signal_data: dict):
     
     indicators = signal_data.get('indicators', {})
     logger.info(f"Current Price: {indicators.get('close', 'N/A')}")
-    logger.info(f"Oscillator: {indicators.get('oscillator', 'N/A'):.6f}")
-    logger.info(f"Signal Line: {indicators.get('signal_line', 'N/A'):.6f}")
-    logger.info(f"Fast EMA: {indicators.get('fast_ema', 'N/A'):.6f}")
-    logger.info(f"Slow EMA: {indicators.get('slow_ema', 'N/A'):.6f}")
-    
-    if indicators.get('trend_ema'):
-        logger.info(f"Trend EMA: {indicators.get('trend_ema', 'N/A'):.6f}")
+    # A hold for lack of data carries only some of these values
+    labels = {
+        'oscillator': 'Oscillator',
+        'signal_line': 'Signal Line',
+        'fast_ema': 'Fast EMA',
+        'slow_ema': 'Slow EMA',
+        'trend_ema': 'Trend EMA',
+    }
+    for key, label in labels.items():
+        value = indicators.get(key)
+        if value is not None:
+            logger.info(f"{label}: {value:.6f}")
     
     logger.info("=" * 60)
 

@@ -290,6 +290,9 @@ class Backtester:
         try:
             close_data = self.position_manager.close_position(exit_price, reason)
             close_data['exit_time'] = exit_time
+            # The position manager stamps wall-clock times; keep candle times
+            close_data.pop('entry_time', None)
+            close_data.pop('duration', None)
             
             # Update last trade
             if self.trades:
@@ -338,7 +341,10 @@ class Backtester:
                            sum([t['pnl_amount'] for t in losing_trades])) if losing_trades else float('inf')
         
         # Calculate equity curve metrics
-        equity_values = [e['equity'] for e in self.equity_curve]
+        # Include the start and end so no closed trade is missed
+        equity_values = [self.position_manager.initial_balance]
+        equity_values += [e['equity'] for e in self.equity_curve]
+        equity_values.append(self.position_manager.current_balance)
         if equity_values:
             peak = equity_values[0]
             max_drawdown = 0

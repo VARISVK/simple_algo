@@ -87,7 +87,7 @@ def example_backtest_with_csv():
         df['timestamp'] = pd.to_datetime(df['timestamp'])
     else:
         # If no timestamp, create one
-        df['timestamp'] = pd.date_range(start='2024-01-01', periods=len(df), freq='1H')
+        df['timestamp'] = pd.date_range(start='2024-01-01', periods=len(df), freq='1h')
     
     # Run backtest
     results = run_backtest(

@@ -26,7 +26,7 @@ def calculate_ema(data: np.ndarray, period: int) -> np.ndarray:
         Array of EMA values
     """
     if TALIB_AVAILABLE:
-        return talib.EMA(data, timeperiod=period)
+        return talib.EMA(np.asarray(data, dtype=float), timeperiod=period)
     else:
         # Fallback implementation
         return pd.Series(data).ewm(span=period, adjust=False).mean().values
@@ -44,7 +44,7 @@ def calculate_sma(data: np.ndarray, period: int) -> np.ndarray:
         Array of SMA values
     """
     if TALIB_AVAILABLE:
-        return talib.SMA(data, timeperiod=period)
+        return talib.SMA(np.asarray(data, dtype=float), timeperiod=period)
     else:
         # Fallback implementation
         return pd.Series(data).rolling(window=period).mean().values

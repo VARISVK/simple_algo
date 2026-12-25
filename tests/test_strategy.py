@@ -15,7 +15,7 @@ def create_sample_data(n=100):
     base_price = 100
     prices = base_price + np.cumsum(np.random.randn(n) * 0.5)
     
-    timestamps = pd.date_range(start='2024-01-01', periods=n, freq='1H')
+    timestamps = pd.date_range(start='2024-01-01', periods=n, freq='1h')
     
     data = pd.DataFrame({
         'timestamp': timestamps,
