@@ -23,7 +23,6 @@ Complete guide for deploying the Linda Raschke Trading Bot to AWS EC2.
 5. **Key Pair**: Select or create a new key pair (download .pem file)
 6. **Network Settings**: 
    - Allow SSH (port 22) from your IP
-   - Optionally allow HTTP/HTTPS if you add a dashboard later
 7. **Storage**: 20 GB should be sufficient
 8. **Launch Instance**
 
@@ -31,7 +30,6 @@ Complete guide for deploying the Linda Raschke Trading Bot to AWS EC2.
 
 Add rules to security group:
 - **SSH (22)**: Your IP only
-- **Custom TCP (optional)**: For monitoring dashboard if needed
 
 ## Step 2: Connect to EC2 Instance
 
@@ -65,19 +63,6 @@ Or install manually:
 # Update system
 sudo apt-get update
 sudo apt-get install -y python3 python3-pip python3-venv git build-essential
-
-# Install TA-Lib dependencies
-sudo apt-get install -y gcc g++ make wget
-
-# Install TA-Lib
-cd /tmp
-wget http://prdownloads.sourceforge.net/ta-lib/ta-lib-0.4.0-src.tar.gz
-tar -xzf ta-lib-0.4.0-src.tar.gz
-cd ta-lib/
-./configure --prefix=/usr
-make
-sudo make install
-cd /opt/trading-bot
 
 # Create virtual environment
 python3 -m venv venv
@@ -194,21 +179,10 @@ Edit `config/config.json`:
 
 **Important**: Set `"testnet": false` for production!
 
-### 5.3 Set Up AWS Credentials (for Secrets Manager)
+### 5.3 Grant Access to Secrets Manager
 
-```bash
-# Install AWS CLI if not installed
-sudo apt-get install -y awscli
-
-# Configure AWS credentials
-aws configure
-# Enter your AWS Access Key ID
-# Enter your AWS Secret Access Key
-# Enter region (e.g., us-east-1)
-# Enter output format (json)
-```
-
-Or attach an IAM role to EC2 instance with Secrets Manager read permissions.
+Attach an IAM role with `secretsmanager:GetSecretValue` on this one secret to the
+EC2 instance. Do not copy long-lived AWS access keys onto the server.
 
 ## Step 6: Set Up Systemd Service
 
@@ -411,7 +385,7 @@ pip list
 
 ```bash
 # Test API connection
-python -c "from exchange.binance_client import BinanceClient; from config.settings import Settings; s = Settings(); print('API Key:', s.api_key[:10] + '...')"
+python -c "from exchange.binance_client import BinanceClient; from config.settings import Settings; s = Settings(); print('API key set:', bool(s.api_key))"
 
 # Check network connectivity
 ping api.binance.com

@@ -28,27 +28,11 @@ echo -e "${GREEN}Step 1: Updating system packages...${NC}"
 apt-get update
 apt-get install -y python3 python3-pip python3-venv git build-essential curl wget unzip
 
-echo -e "${GREEN}Step 2: Installing TA-Lib dependencies...${NC}"
-apt-get install -y gcc g++ make
-
-echo -e "${GREEN}Step 3: Installing TA-Lib library...${NC}"
-cd /tmp
-if [ ! -f "ta-lib-0.4.0-src.tar.gz" ]; then
-    wget http://prdownloads.sourceforge.net/ta-lib/ta-lib-0.4.0-src.tar.gz
-fi
-tar -xzf ta-lib-0.4.0-src.tar.gz
-cd ta-lib/
-./configure --prefix=/usr
-make
-make install
-cd /
-rm -rf /tmp/ta-lib*
-
-echo -e "${GREEN}Step 4: Creating application directory...${NC}"
+echo -e "${GREEN}Step 2: Creating application directory...${NC}"
 mkdir -p $APP_DIR
 chown $SERVICE_USER:$SERVICE_USER $APP_DIR
 
-echo -e "${YELLOW}Step 5: Setting up Python environment...${NC}"
+echo -e "${YELLOW}Step 3: Setting up Python environment...${NC}"
 echo "Note: You need to copy your code to $APP_DIR"
 echo "You can:"
 echo "  1. Clone from Git: cd $APP_DIR && git clone <repo-url> ."
@@ -63,7 +47,7 @@ python3 -m venv venv
 source venv/bin/activate
 
 # Install Python dependencies
-echo -e "${GREEN}Step 6: Installing Python dependencies...${NC}"
+echo -e "${GREEN}Step 4: Installing Python dependencies...${NC}"
 pip install --upgrade pip
 if [ -f "requirements.txt" ]; then
     pip install -r requirements.txt
@@ -76,7 +60,7 @@ fi
 mkdir -p logs
 chown -R $SERVICE_USER:$SERVICE_USER $APP_DIR
 
-echo -e "${GREEN}Step 7: Installing AWS CLI...${NC}"
+echo -e "${GREEN}Step 5: Installing AWS CLI...${NC}"
 if ! command -v aws &> /dev/null; then
     curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
     unzip awscliv2.zip
@@ -86,7 +70,7 @@ else
     echo "AWS CLI already installed"
 fi
 
-echo -e "${GREEN}Step 8: Creating systemd service...${NC}"
+echo -e "${GREEN}Step 6: Creating systemd service...${NC}"
 cat > /etc/systemd/system/trading-bot.service <<EOF
 [Unit]
 Description=Linda Raschke Trading Bot
@@ -111,7 +95,7 @@ EOF
 # Reload systemd
 systemctl daemon-reload
 
-echo -e "${GREEN}Step 9: Setting up log rotation...${NC}"
+echo -e "${GREEN}Step 7: Setting up log rotation...${NC}"
 cat > /etc/logrotate.d/trading-bot <<EOF
 $APP_DIR/logs/*.log {
     daily
@@ -124,7 +108,7 @@ $APP_DIR/logs/*.log {
 }
 EOF
 
-echo -e "${GREEN}Step 10: Configuring firewall...${NC}"
+echo -e "${GREEN}Step 8: Configuring firewall...${NC}"
 if command -v ufw &> /dev/null; then
     ufw allow 22/tcp
     echo "Firewall configured (SSH allowed)"
@@ -140,7 +124,7 @@ echo ""
 echo "Next steps:"
 echo "1. Configure .env file:"
 echo "   cd $APP_DIR"
-echo "   nano .env"
+echo "   cp .env.example .env && chmod 600 .env && nano .env"
 echo "   (Add your Binance API keys)"
 echo ""
 echo "2. Configure config.json:"

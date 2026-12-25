@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+API_KEYS.txt
+*.pem
+*.key
+.aws/
+logs/
+*.log
+*.db
+*.sqlite*
+venv/
+.venv/
+__pycache__/

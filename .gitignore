@@ -57,5 +57,9 @@ config/local_config.json
 # AWS
 .aws/
 
-# Docker
-.dockerignore
+# Secrets
+.env.*
+!.env.example
+API_KEYS.txt
+*.pem
+*.key

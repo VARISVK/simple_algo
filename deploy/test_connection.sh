@@ -66,7 +66,6 @@ if len(api_key) < 10:
     sys.exit(1)
 
 print('✓ API credentials found')
-print(f'  API Key: {api_key[:10]}...')
 print(f'  Using testnet: {settings.testnet}')
 "
 
