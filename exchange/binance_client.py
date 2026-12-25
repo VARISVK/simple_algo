@@ -6,7 +6,7 @@ Handles API communication, rate limiting, and error handling.
 import ccxt
 import time
 import logging
-from typing import Dict, List, Optional, Any
+from typing import Dict, Optional, Any
 from datetime import datetime
 import pandas as pd
 
@@ -194,90 +194,3 @@ class BinanceClient:
         except Exception as e:
             logger.error(f"Error creating market order: {e}")
             raise
-    
-    def create_limit_order(
-        self,
-        symbol: str,
-        side: str,
-        amount: float,
-        price: float
-    ) -> Dict[str, Any]:
-        """
-        Create a limit order.
-        
-        Args:
-            symbol: Trading pair symbol
-            side: 'buy' or 'sell'
-            amount: Order amount in base currency
-            price: Limit price
-        
-        Returns:
-            Order information
-        """
-        try:
-            logger.info(
-                f"Creating {side} limit order: {amount} {symbol} at {price}"
-            )
-            order = self.exchange.create_limit_order(symbol, side, amount, price)
-            
-            logger.info(f"Limit order placed: {order['id']}")
-            
-            return order
-        except Exception as e:
-            logger.error(f"Error creating limit order: {e}")
-            raise
-    
-    def cancel_order(self, order_id: str, symbol: str) -> Dict[str, Any]:
-        """
-        Cancel an order.
-        
-        Args:
-            order_id: Order ID
-            symbol: Trading pair symbol
-        
-        Returns:
-            Cancellation result
-        """
-        try:
-            result = self.exchange.cancel_order(order_id, symbol)
-            logger.info(f"Order cancelled: {order_id}")
-            return result
-        except Exception as e:
-            logger.error(f"Error cancelling order {order_id}: {e}")
-            raise
-    
-    def get_open_orders(self, symbol: Optional[str] = None) -> List[Dict[str, Any]]:
-        """
-        Get open orders.
-        
-        Args:
-            symbol: Trading pair symbol (optional, None for all symbols)
-        
-        Returns:
-            List of open orders
-        """
-        try:
-            orders = self.exchange.fetch_open_orders(symbol)
-            return orders
-        except Exception as e:
-            logger.error(f"Error fetching open orders: {e}")
-            raise
-    
-    def get_order_status(self, order_id: str, symbol: str) -> Dict[str, Any]:
-        """
-        Get order status.
-        
-        Args:
-            order_id: Order ID
-            symbol: Trading pair symbol
-        
-        Returns:
-            Order status information
-        """
-        try:
-            order = self.exchange.fetch_order(order_id, symbol)
-            return order
-        except Exception as e:
-            logger.error(f"Error fetching order status: {e}")
-            raise
-

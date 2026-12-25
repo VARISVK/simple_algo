@@ -4,5 +4,4 @@ TA-Lib>=0.6.5
 boto3>=1.26.0
 python-dotenv>=1.0.0
 numpy>=1.24.0
-pytest>=7.0.0
 

@@ -46,15 +46,16 @@ Run the installation script:
 ```bash
 # Clone or upload your code to the instance
 # Option 1: Clone from Git
-git clone <your-repo-url>
-cd trading_bot
+sudo git clone https://github.com/VARISVK/simple_algo.git /opt/trading-bot
+sudo chown -R ubuntu:ubuntu /opt/trading-bot
+cd /opt/trading-bot
 
 # Option 2: Upload via SCP
 # From your local machine:
 # scp -i your-key.pem -r . ubuntu@your-ec2-ip:/opt/trading-bot
 
 # Run installation
-bash deploy/install.sh
+sudo bash deploy/aws_setup.sh
 ```
 
 Or install manually:
@@ -104,7 +105,8 @@ Or use AWS Console:
 
 ### 4.2 Update Settings to Use Secrets Manager
 
-The bot will automatically try to fetch from Secrets Manager if configured. Update `config/settings.py` if needed.
+The bot reads Secrets Manager automatically and falls back to the environment variables.
+Values in the secret take precedence over `.env`.
 
 ## Step 5: Configure the Bot
 
@@ -177,7 +179,7 @@ Edit `config/config.json`:
 }
 ```
 
-**Important**: Set `"testnet": false` for production!
+**Important**: Live trading needs `BINANCE_TESTNET=false` (or `"testnet": false` with the variable unset).
 
 ### 5.3 Grant Access to Secrets Manager
 

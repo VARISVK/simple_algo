@@ -1,6 +1,6 @@
 # Linda Raschke 3-10 Oscillator Trading Bot
 
-A production-ready cryptocurrency trading bot implementing Linda Raschke's 3-10 Oscillator strategy for automated trading on Binance.
+An experimental cryptocurrency trading bot implementing Linda Raschke's 3-10 Oscillator strategy for automated trading on Binance.
 
 ## Strategy Overview
 
@@ -29,7 +29,6 @@ The Linda Raschke 3-10 Oscillator strategy uses:
 
 ### Prerequisites
 - Python 3.11+
-- TA-Lib library (C library + Python bindings)
 - Binance API credentials
 
 ### Setup
@@ -46,52 +45,34 @@ python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-3. **Install TA-Lib:**
-
-**Linux:**
-```bash
-wget http://prdownloads.sourceforge.net/ta-lib/ta-lib-0.4.0-src.tar.gz
-tar -xzf ta-lib-0.4.0-src.tar.gz
-cd ta-lib/
-./configure --prefix=/usr
-make
-sudo make install
-cd ..
-```
-
-**macOS:**
-```bash
-brew install ta-lib
-```
-
-**Windows:**
-Download pre-compiled TA-Lib from: https://www.lfd.uci.edu/~gohlke/pythonlibs/#ta-lib
-
-4. **Install Python dependencies:**
+3. **Install dependencies** (the TA-Lib wheels include the C library):
 ```bash
 pip install -r requirements.txt
 ```
 
-5. **Configure environment:**
+4. **Configure environment:**
 ```bash
 cp .env.example .env
 # Edit .env with your API keys
 ```
 
-6. **Configure strategy:**
+5. **Configure strategy:**
 Edit `config/config.json` to adjust strategy parameters, trading pairs, and risk settings.
 
 ## Configuration
 
 ### Environment Variables (.env)
-```env
-BINANCE_API_KEY=your_api_key_here
-BINANCE_API_SECRET=your_api_secret_here
-BINANCE_TESTNET=true
-LOG_LEVEL=INFO
-ACCOUNT_BALANCE=1000.0
-MAX_DAILY_LOSS=0.05
-```
+
+See [.env.example](.env.example).
+
+| Variable | Meaning |
+|---|---|
+| `BINANCE_API_KEY`, `BINANCE_API_SECRET` | Exchange credentials. Use testnet keys from https://testnet.binance.vision/ |
+| `BINANCE_TESTNET` | Only `false` trades live; anything else uses the testnet |
+| `LOG_LEVEL`, `LOG_FILE` | Logging |
+| `ACCOUNT_BALANCE` | Used when the exchange balance cannot be read |
+| `MAX_DAILY_LOSS` | Fraction of the day's starting balance |
+| `AWS_REGION`, `AWS_SECRETS_MANAGER_SECRET_NAME` | Optional Secrets Manager source |
 
 ### Strategy Configuration (config/config.json)
 ```json
@@ -112,10 +93,13 @@ MAX_DAILY_LOSS=0.05
     "risk_per_trade": 0.02,
     "stop_loss_pct": 0.02,
     "take_profit_pct": 0.04,
-    "max_daily_loss": 0.05
+    "max_daily_loss": 0.05,
+    "max_position_size": 1000
   }
 }
 ```
+
+`max_position_size` caps a position's value in the quote currency (USDT for BTC/USDT).
 
 ## Usage
 
@@ -147,6 +131,7 @@ python backtest.py --csv data/historical_data.csv
 
 ### Build and Run
 ```bash
+touch trades.db  # otherwise Docker creates a directory with this name
 docker-compose up -d
 ```
 
@@ -180,7 +165,7 @@ simple_algo/
 ├── utils/
 │   ├── logger.py           # Logging configuration
 │   └── database.py         # Trade history storage
-├── deploy/                 # AWS deployment scripts
+├── deploy/                 # AWS setup, redeploy and connection check
 ├── tests/                  # Unit tests
 ├── requirements.txt
 ├── Dockerfile
@@ -212,10 +197,21 @@ Trade history is stored in SQLite database (`trades.db`):
 
 ## Testing
 
-Run tests:
+The tests run offline and need no API keys.
+
 ```bash
-pytest tests/
+pip install -r requirements-dev.txt
+python -m pytest
+ruff check . && ruff format --check .
 ```
+
+## Known Limitations
+
+- A `short` signal sends a spot market sell. Spot cannot short, so this sells any
+  coins the account already holds, or fails if it holds none.
+- The open position is kept in memory only and is forgotten on restart.
+- Stop loss and take profit are checked by polling; no protective order rests on the exchange.
+- Live signals use the still-forming candle, while the backtest uses closed candles.
 
 ## Important Notes
 

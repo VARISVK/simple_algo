@@ -60,10 +60,6 @@ class LindaRaschkeStrategy:
         self.use_trend_filter = use_trend_filter
         self.trend_ema_period = trend_ema_period
         
-        # Store previous values for crossover detection
-        self.previous_oscillator = None
-        self.previous_signal = None
-        
         # Current position state
         self.position = None  # 'long', 'short', or None
         self.entry_price = None
@@ -133,12 +129,8 @@ class LindaRaschkeStrategy:
         current_signal = indicators['signal_line'][current_idx]
         
         # Extract previous values (for crossover detection)
-        if previous_idx >= 0:
-            previous_oscillator = indicators['oscillator'][previous_idx]
-            previous_signal = indicators['signal_line'][previous_idx]
-        else:
-            previous_oscillator = self.previous_oscillator
-            previous_signal = self.previous_signal
+        previous_oscillator = indicators['oscillator'][previous_idx]
+        previous_signal = indicators['signal_line'][previous_idx]
         
         # Check for NaN values
         if (np.isnan(current_oscillator) or np.isnan(current_signal) or
@@ -191,10 +183,6 @@ class LindaRaschkeStrategy:
             reason = 'Bearish crossover: Oscillator crossed below signal line'
             if self.use_trend_filter:
                 reason += f' and price below trend EMA ({current_trend_ema:.2f})'
-        
-        # Store current values as previous for next iteration
-        self.previous_oscillator = current_oscillator
-        self.previous_signal = current_signal
         
         return {
             'signal': signal,
