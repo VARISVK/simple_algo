@@ -22,7 +22,9 @@ def test_position_manager_initialization():
 
 def test_calculate_position_size():
     """Test position size calculation."""
-    pm = PositionManager(account_balance=10000.0, risk_per_trade=0.02)
+    pm = PositionManager(
+        account_balance=10000.0, risk_per_trade=0.02, max_position_size=100000.0
+    )
     
     entry_price = 100.0
     stop_loss_price = 98.0  # 2% stop loss
@@ -96,6 +98,7 @@ def test_check_stop_loss():
     assert should_exit is True
     
     # Price above stop loss
+    pm.close_position(98.0)
     pm.open_position('long', 100.0)
     should_exit, reason = pm.check_stop_loss(99.0)
     assert should_exit is False
@@ -112,6 +115,7 @@ def test_check_take_profit():
     assert should_exit is True
     
     # Price below take profit
+    pm.close_position(104.0)
     pm.open_position('long', 100.0)
     should_exit, reason = pm.check_take_profit(103.0)
     assert should_exit is False
@@ -121,7 +125,8 @@ def test_daily_loss_limit():
     """Test daily loss limit."""
     pm = PositionManager(
         account_balance=10000.0,
-        max_daily_loss=0.05
+        max_daily_loss=0.05,
+        max_position_size=100000.0
     )
     
     # Open and close losing trades
@@ -141,3 +146,15 @@ def test_daily_loss_limit():
     # Should hit daily loss limit
     assert pm.check_daily_loss_limit() is False
 
+
+
+def test_position_cap_limits_recorded_loss():
+    """P&L follows the capped size, not the size the risk rule asked for."""
+    pm = PositionManager(account_balance=10000.0, max_position_size=1000.0)
+
+    pm.open_position("long", 100.0)
+    result = pm.close_position(98.0)
+
+    assert result["position_size"] == 10.0
+    assert result["pnl_amount"] == pytest.approx(-20.0)
+    assert pm.current_balance == pytest.approx(9980.0)

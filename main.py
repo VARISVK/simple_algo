@@ -117,7 +117,7 @@ class TradingBot:
     
     def _signal_handler(self, signum, frame):
         """Handle shutdown signals."""
-        self.logger.info("Shutdown signal received. Closing positions and exiting...")
+        self.logger.info("Shutdown signal received. Exiting; open positions are left as they are.")
         self.running = False
     
     def run(self):
@@ -141,7 +141,8 @@ class TradingBot:
                 ohlcv_data = self.data_manager.get_ohlcv_data(
                     symbol,
                     timeframe,
-                    limit=200
+                    # A long trend EMA needs more history than the default
+                    limit=max(200, self.strategy.trend_ema_period + 50)
                 )
                 
                 # Get current price
@@ -155,12 +156,14 @@ class TradingBot:
                     should_exit, reason = self.position_manager.check_stop_loss(current_price)
                     if should_exit:
                         self._close_position(current_price, reason)
+                        time.sleep(check_interval)
                         continue
                     
                     # Check take profit
                     should_exit, reason = self.position_manager.check_take_profit(current_price)
                     if should_exit:
                         self._close_position(current_price, reason)
+                        time.sleep(check_interval)
                         continue
                 
                 # Generate trading signal
@@ -285,9 +288,6 @@ class TradingBot:
             if not position_info['has_position']:
                 return
             
-            # Close position in position manager
-            close_data = self.position_manager.close_position(exit_price, reason)
-            
             # Execute close order on exchange
             trading_config = self.settings.get_trading_config()
             symbol = trading_config.get("symbol", "BTC/USDT")
@@ -300,6 +300,10 @@ class TradingBot:
             )
             
             if order_result['success']:
+                # Only forget the position once the exchange has closed it,
+                # so a failed order is retried on the next check.
+                close_data = self.position_manager.close_position(exit_price, reason)
+                
                 # Update strategy position
                 self.strategy.update_position(None)
                 

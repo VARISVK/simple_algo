@@ -39,7 +39,7 @@ class PositionManager:
             stop_loss_pct: Stop loss percentage (default: 0.02 = 2%)
             take_profit_pct: Take profit percentage (default: 0.04 = 4%)
             max_daily_loss: Maximum daily loss percentage (default: 0.05 = 5%)
-            max_position_size: Maximum position size in base currency (default: 1000.0)
+            max_position_size: Maximum position value in quote currency (default: 1000.0)
         """
         self.initial_balance = account_balance
         self.current_balance = account_balance
@@ -206,13 +206,17 @@ class PositionManager:
         if self.current_position is None:
             raise ValueError("No position to close")
         
+        # A trade closed after midnight belongs to the new day
+        self._roll_daily_window()
+        
         # Calculate P&L
         if self.current_position == 'long':
             pnl_pct = (exit_price - self.entry_price) / self.entry_price
         else:  # short
             pnl_pct = (self.entry_price - exit_price) / self.entry_price
         
-        pnl_amount = self.current_balance * self.risk_per_trade * (pnl_pct / self.stop_loss_pct)
+        # From the actual size held, which the position cap may have reduced
+        pnl_amount = self.position_size * self.entry_price * pnl_pct
         
         # Update balance
         self.current_balance += pnl_amount
@@ -301,12 +305,7 @@ class PositionManager:
         Returns:
             True if trading is allowed, False if daily loss limit reached
         """
-        # Reset daily tracking if new day
-        current_date = datetime.now().date()
-        if current_date != self.daily_start_date:
-            self.daily_start_balance = self.current_balance
-            self.daily_start_date = current_date
-            self.daily_pnl = 0.0
+        self._roll_daily_window()
         
         # Calculate daily loss percentage
         daily_loss_pct = abs(self.daily_pnl) / self.daily_start_balance if self.daily_pnl < 0 else 0
@@ -319,6 +318,14 @@ class PositionManager:
             return False
         
         return True
+    
+    def _roll_daily_window(self):
+        """Reset daily P&L tracking when the date changes."""
+        current_date = datetime.now().date()
+        if current_date != self.daily_start_date:
+            self.daily_start_balance = self.current_balance
+            self.daily_start_date = current_date
+            self.daily_pnl = 0.0
     
     def get_position_info(self) -> Dict[str, Any]:
         """Get current position information."""
