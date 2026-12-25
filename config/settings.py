@@ -86,9 +86,7 @@ class Settings:
             testnet_value = os.getenv("BINANCE_TESTNET")
         
         if testnet_value:
-            self.config["trading"]["testnet"] = (
-                str(testnet_value).lower() == "true"
-            )
+            self.config["trading"]["testnet"] = testnet_value
         
         # Override account balance
         if os.getenv("ACCOUNT_BALANCE"):
@@ -168,6 +166,7 @@ class Settings:
     
     @property
     def testnet(self) -> bool:
-        """Check if testnet mode is enabled."""
-        return self.config.get("trading", {}).get("testnet", True)
+        """Testnet unless explicitly set to false, so a typo never goes live."""
+        value = self.config.get("trading", {}).get("testnet", True)
+        return str(value).strip().lower() != "false"
 

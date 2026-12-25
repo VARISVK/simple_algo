@@ -23,7 +23,6 @@ class BinanceClient:
         api_key: str,
         api_secret: str,
         testnet: bool = True,
-        sandbox: bool = True
     ):
         """
         Initialize Binance client.
@@ -31,8 +30,7 @@ class BinanceClient:
         Args:
             api_key: Binance API key
             api_secret: Binance API secret
-            testnet: Use testnet (default: True)
-            sandbox: Use sandbox mode (default: True)
+            testnet: Use the Binance spot testnet (default: True)
         """
         self.api_key = api_key
         self.api_secret = api_secret
@@ -48,11 +46,11 @@ class BinanceClient:
             }
         }
         
-        if testnet or sandbox:
-            exchange_config['options']['sandboxMode'] = True
-        
         try:
             self.exchange = ccxt.binance(exchange_config)
+            # Only this call switches the API URLs; a config option does not.
+            if testnet:
+                self.exchange.set_sandbox_mode(True)
             logger.info(f"Initialized Binance client (testnet: {testnet})")
         except Exception as e:
             logger.error(f"Failed to initialize Binance client: {e}")

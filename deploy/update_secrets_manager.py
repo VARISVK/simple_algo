@@ -18,11 +18,11 @@ def update_secrets_manager():
     
     # Get credentials
     print("\nEnter Binance API credentials:")
-    api_key = input("Binance API Key: ").strip()
+    api_key = getpass("Binance API Key: ").strip()
     api_secret = getpass("Binance API Secret: ").strip()
     
-    use_testnet = input("Use testnet? (y/n, default: n): ").strip().lower()
-    testnet = "true" if use_testnet == "y" else "false"
+    use_testnet = input("Use testnet? (Y/n, default: y): ").strip().lower()
+    testnet = "false" if use_testnet == "n" else "true"
     
     # Create secret value
     secret_value = {
